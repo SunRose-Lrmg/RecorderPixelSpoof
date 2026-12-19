@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RecorderPixelSpoof</string>
+    <string name="xposed_description">将 Google Recorder 作用域伪装为 Pixel 5 (骁龙平台)，兼容原版签名与云同步</string>
+</resources>
