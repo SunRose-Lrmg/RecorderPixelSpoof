@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="app_name">RecorderPixelSpoof</string>
-    <string name="xposed_description">Pixel 5 全量伪装 + 崩溃诊断记录 + 自动遍历同步 /storage/emulated/0/Recordings/Record 录音</string>
-</resources>
