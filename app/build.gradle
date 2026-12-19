@@ -1,0 +1,37 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.local.recorderpixelspoof'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.local.recorderpixelspoof"
+        minSdk 31
+        targetSdk 34
+        versionCode 5
+        versionName "2.1.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    compileOnly project(':xposed-stub')
+}
