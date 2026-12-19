@@ -119,7 +119,7 @@ public class MainHook implements IXposedHookLoadPackage {
         spoofPackageManager(lpparam.classLoader);
         hookLifecycleAndAutoSync();
 
-        XposedBridge.log(TAG + ": v2.0.0 active (Pixel 5 redfin + AutoSync) for " + lpparam.processName);
+        XposedBridge.log(TAG + ": v2.0.1 active (Pixel 5 redfin + AutoSync) for " + lpparam.processName);
     }
 
     private void spoofBuildFields() {
@@ -196,7 +196,6 @@ public class MainHook implements IXposedHookLoadPackage {
             return;
         }
 
-        // 1. hasSystemFeature(String) & hasSystemFeature(String, int)
         XC_MethodHook hasFeatureHook = new XC_MethodHook() {
             @Override
             protected void beforeHookedMethod(MethodHookParam param) {
@@ -224,7 +223,6 @@ public class MainHook implements IXposedHookLoadPackage {
             XposedBridge.log(TAG + ": hook hasSystemFeature(String, int) failed: " + t);
         }
 
-        // 2. getSystemAvailableFeatures()：补齐 Pixel FeatureInfo 列表并过滤 Tensor/AICore
         try {
             XposedHelpers.findAndHookMethod(pmClass, "getSystemAvailableFeatures", new XC_MethodHook() {
                 @Override
@@ -262,7 +260,6 @@ public class MainHook implements IXposedHookLoadPackage {
             XposedBridge.log(TAG + ": hook getSystemAvailableFeatures failed: " + t);
         }
 
-        // 3. getInstallerPackageName(String)：侧载包伪装为 Play 商店安装来源
         try {
             XposedHelpers.findAndHookMethod(pmClass, "getInstallerPackageName", String.class, new XC_MethodHook() {
                 @Override
@@ -336,8 +333,7 @@ public class MainHook implements IXposedHookLoadPackage {
                     pw.flush();
                     String dump = sw.toString();
 
-                    XposedBridge.log(TAG + " CRASH:
-" + dump);
+                    XposedBridge.log(TAG + " CRASH:\n" + dump);
 
                     File outFile = new File(app.getFilesDir(), "last_crash.txt");
                     FileOutputStream fos = null;

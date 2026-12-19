@@ -458,7 +458,7 @@ public final class AutoRecorderSync {
             fis = new FileInputStream(file);
             byte[] header = new byte[16];
             int n = fis.read(header);
-            return n == 16 && "SQLite format 3 ".equals(new String(header, StandardCharsets.US_ASCII));
+            return n == 16 && "SQLite format 3\0".equals(new String(header, StandardCharsets.US_ASCII));
         } catch (Throwable ignored) {
             return false;
         } finally {
@@ -532,7 +532,7 @@ public final class AutoRecorderSync {
                     if (cols.isEmpty()) {
                         continue;
                     }
-                    Cursor rc = db.rawQuery("SELECT * FROM "" + tname + "" ORDER BY rowid DESC LIMIT 5", null);
+                    Cursor rc = db.rawQuery("SELECT * FROM \"" + tname + "\" ORDER BY rowid DESC LIMIT 5", null);
                     try {
                         while (rc.moveToNext()) {
                             List<CellVal> rowVals = readRow(rc, cols.size());
@@ -560,7 +560,7 @@ public final class AutoRecorderSync {
 
     private static List<ColInfo> readTableInfo(SQLiteDatabase db, String tname) {
         List<ColInfo> cols = new ArrayList<>();
-        Cursor c = db.rawQuery("PRAGMA table_info("" + tname + "")", null);
+        Cursor c = db.rawQuery("PRAGMA table_info(\"" + tname + "\")", null);
         try {
             while (c.moveToNext()) {
                 String cname = c.getString(1);
@@ -662,7 +662,7 @@ public final class AutoRecorderSync {
             for (ColInfo ci : match.cols) {
                 if (ci.isPk && ci.typeUpper.contains("INT")) {
                     Cursor mc = db.rawQuery(
-                            "SELECT COALESCE(MAX("" + ci.name + ""), 0) FROM "" + match.tableName + """,
+                            "SELECT COALESCE(MAX(\"" + ci.name + "\"), 0) FROM \"" + match.tableName + "\"",
                             null
                     );
                     try {
@@ -697,7 +697,7 @@ public final class AutoRecorderSync {
 
                 db.beginTransaction();
                 try {
-                    db.insertOrThrow(""" + match.tableName + """, null, cv);
+                    db.insertOrThrow("\"" + match.tableName + "\"", null, cv);
                     db.setTransactionSuccessful();
                     imported++;
                     ledger.add(src.key);
@@ -834,7 +834,6 @@ public final class AutoRecorderSync {
                 continue;
             }
 
-            // 默认保留模板行原值
             switch (tpl.fieldType) {
                 case Cursor.FIELD_TYPE_INTEGER:
                     cv.put(cname, tpl.intVal);
@@ -972,7 +971,7 @@ public final class AutoRecorderSync {
             br = new BufferedReader(new InputStreamReader(new FileInputStream(f), StandardCharsets.UTF_8));
             String line;
             while ((line = br.readLine()) != null) {
-                int tab = line.indexOf('	');
+                int tab = line.indexOf('\t');
                 String key = tab > 0 ? line.substring(0, tab) : line.trim();
                 if (!key.isEmpty()) {
                     set.add(key);
@@ -995,8 +994,7 @@ public final class AutoRecorderSync {
         FileOutputStream fos = null;
         try {
             fos = new FileOutputStream(f, true);
-            fos.write((key + "	" + outName + "
-").getBytes(StandardCharsets.UTF_8));
+            fos.write((key + "\t" + outName + "\n").getBytes(StandardCharsets.UTF_8));
         } catch (Throwable ignored) {
         } finally {
             if (fos != null) {
@@ -1016,8 +1014,7 @@ public final class AutoRecorderSync {
             boolean append = !f.exists() || f.length() < 128 * 1024;
             fos = new FileOutputStream(f, append);
             String ts = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(new Date());
-            fos.write(("[" + ts + "] " + msg + "
-").getBytes(StandardCharsets.UTF_8));
+            fos.write(("[" + ts + "] " + msg + "\n").getBytes(StandardCharsets.UTF_8));
         } catch (Throwable ignored) {
         } finally {
             if (fos != null) {
